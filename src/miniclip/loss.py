@@ -6,7 +6,6 @@ from torch.nn import functional as F
 def clip_contrastive_loss(
     image_embeddings: Tensor,
     text_embeddings: Tensor,
-    *,
     temperature: float = 0.1,
 ) -> Tensor:
     if image_embeddings.shape != text_embeddings.shape:
