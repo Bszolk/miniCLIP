@@ -12,6 +12,8 @@ dependencies = [
     "torch",
     "numpy",
     "pandas",
+    "hydra-core",
+    "omegaconf",
 ]
 
 [dependency-groups]

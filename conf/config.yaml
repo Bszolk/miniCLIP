@@ -1,0 +1,4 @@
+defaults:
+  - model/image: residual_cnn
+  - loss: contrastive
+  - _self_
