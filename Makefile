@@ -1,7 +1,10 @@
-.PHONY: install test lint format clean clean-venv
+.PHONY: install run test lint format clean clean-venv
 
 install:
 	uv sync
+
+run:
+	uv run python main.py
 
 test:
 	uv run pytest

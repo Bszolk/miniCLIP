@@ -8,9 +8,9 @@ from miniclip.models.blocks import ResidualBlock
 class ImageTower(nn.Module):
     def __init__(
         self,
-        in_channels: int = 3,
-        channels: Sequence[int] = (32, 64, 128, 256),
-        blocks_per_stage: int = 2,
+        in_channels: int,
+        channels: Sequence[int],
+        blocks_per_stage: int,
     ) -> None:
         super().__init__()
         self.feature_dim = channels[-1]

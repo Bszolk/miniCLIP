@@ -6,7 +6,7 @@ from torch.nn import functional as F
 def clip_contrastive_loss(
     image_embeddings: Tensor,
     text_embeddings: Tensor,
-    temperature: float = 0.1,
+    temperature: float,
 ) -> Tensor:
     if image_embeddings.shape != text_embeddings.shape:
         raise ValueError(f"Embeddings must have the same [batch, embedding_dim] shape. \
