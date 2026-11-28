@@ -39,7 +39,7 @@ def test_text_tower_ignores_padding_tokens() -> None:
     model = TextTower(vocab_size=30522, embed_dim=128)
     model.eval()
 
-    # To samo zdanie w wersji krótkiej i dopełnionej zerami
+    # Same tensors, but one is padded and the other is not
     short_ids = torch.tensor([[100, 500, 1000]])
     padded_ids = torch.tensor([[100, 500, 1000, 0, 0, 0]])
     padded_mask = torch.tensor([[1, 1, 1, 0, 0, 0]])
