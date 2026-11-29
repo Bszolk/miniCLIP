@@ -1,0 +1,9 @@
+images_dir: data/sample/images
+captions_file: data/sample/captions.csv
+tokenizer_name: bert-base-uncased
+max_length: 32
+image_size: 128
+batch_size: 4
+val_split: 0.2
+num_workers: 0
+seed: 42
