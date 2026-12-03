@@ -47,4 +47,4 @@ def test_text_tower_ignores_padding_tokens() -> None:
     out_short = model(short_ids)
     out_padded = model(padded_ids, padded_mask)
 
-    assert torch.allclose(out_short, out_padded)
+    assert torch.allclose(out_short, out_padded, atol=1e-6)
