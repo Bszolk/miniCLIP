@@ -9,3 +9,5 @@ dist/
 .ruff_cache/
 .env
 .DS_Store
+
+outputs/
