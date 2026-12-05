@@ -88,15 +88,15 @@ class CLIPModule(L.LightningModule):
         return loss
 
     def validation_step(self, batch: dict[str, Any], batch_idx: int) -> None:
-            image_embeds, text_embeds = self(
-                batch["image"], batch["input_ids"], batch["attention_mask"]
-            )
-            loss, _ = self._compute_clip_loss(image_embeds, text_embeds)
-            self.log("val/loss", loss, prog_bar=True, on_step=False, on_epoch=True, batch_size=len(image_embeds))
+        image_embeds, text_embeds = self(
+            batch["image"], batch["input_ids"], batch["attention_mask"]
+        )
+        loss, _ = self._compute_clip_loss(image_embeds, text_embeds)
+        self.log("val/loss", loss, prog_bar=True, on_step=False, on_epoch=True, batch_size=len(image_embeds))
 
-            self._val_image_embeds.append(image_embeds.detach().cpu())
-            self._val_text_embeds.append(text_embeds.detach().cpu())
-            self._val_image_ids.extend(batch["image_id"])
+        self._val_image_embeds.append(image_embeds.detach().cpu())
+        self._val_text_embeds.append(text_embeds.detach().cpu())
+        self._val_image_ids.extend(batch["image_id"])
 
     def on_validation_epoch_end(self) -> None:
         if not self._val_image_embeds:
@@ -106,22 +106,31 @@ class CLIPModule(L.LightningModule):
         all_txt_embeds = torch.cat(self._val_text_embeds, dim=0)
 
         unique_img_embeds: list[Tensor] = []
-        image_id_to_idx: dict[str, int] = {}
-        text_to_image_index: list[int] = []
+        unique_image_ids: list[str] = []
+        seen_image_ids: set[str] = set()
 
         for row_idx, img_id in enumerate(self._val_image_ids):
-            if img_id not in image_id_to_idx:
-                image_id_to_idx[img_id] = len(unique_img_embeds)
+            if img_id not in seen_image_ids:
+                seen_image_ids.add(img_id)
+                unique_image_ids.append(img_id)
                 unique_img_embeds.append(all_img_embeds[row_idx])
-            text_to_image_index.append(image_id_to_idx[img_id])
 
-        metrics = self.evaluator.evaluate(
+        results = self.evaluator.evaluate(
             image_embeddings=torch.stack(unique_img_embeds, dim=0),
             text_embeddings=all_txt_embeds,
-            text_to_image_index=torch.tensor(text_to_image_index, dtype=torch.long),
+            image_ids=unique_image_ids,
+            caption_image_ids=self._val_image_ids,
         )
-        for name, value in metrics.items():
-            self.log(f"val/{name}", value, prog_bar=(name in {"i2t_r@1", "t2i_r@1"}))
+
+        prefix_by_direction = {
+            "image_to_text": "i2t",
+            "text_to_image": "t2i",
+        }
+        for direction, result in results.items():
+            prefix = prefix_by_direction.get(direction, direction)
+            for metric_name, value in result["metrics"].items():
+                name = f"{prefix}_{metric_name}"
+                self.log(f"val/{name}", value, prog_bar=(name in {"i2t_r@1", "t2i_r@1"}))
 
         self._val_image_embeds.clear()
         self._val_text_embeds.clear()

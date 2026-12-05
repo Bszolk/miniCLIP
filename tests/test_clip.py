@@ -30,20 +30,25 @@ class DummyTextTower(nn.Module):
 
 class DummyEvaluator:
     def __init__(self) -> None:
-        self.last_call: dict[str, Tensor] = {}
+        self.last_call: dict[str, Any] = {}
 
     def evaluate(
         self,
         image_embeddings: Tensor,
         text_embeddings: Tensor,
-        text_to_image_index: Tensor,
-    ) -> dict[str, float]:
+        image_ids: list[str],
+        caption_image_ids: list[str],
+    ) -> dict[str, Any]:
         self.last_call = {
             "image_embeddings": image_embeddings,
             "text_embeddings": text_embeddings,
-            "text_to_image_index": text_to_image_index,
+            "image_ids": list(image_ids),
+            "caption_image_ids": list(caption_image_ids),
         }
-        return {"i2t_r@1": 0.5, "t2i_r@1": 0.5}
+        return {
+            "image_to_text": {"metrics": {"r@1": 0.5, "mrr": 0.5}, "num_queries": len(image_ids), "gallery_size": len(caption_image_ids)},
+            "text_to_image": {"metrics": {"r@1": 0.5, "mrr": 0.5}, "num_queries": len(caption_image_ids), "gallery_size": len(image_ids)},
+        }
 
 
 class DummyClipDataset(Dataset):
@@ -128,7 +133,8 @@ def test_validation_deduplication_and_buffer_cleanup(
     called = clip_module.evaluator.last_call
     assert called["image_embeddings"].shape == (2, 16)
     assert called["text_embeddings"].shape == (4, 16)
-    assert called["text_to_image_index"].tolist() == [0, 0, 1, 1]
+    assert called["image_ids"] == ["pies.jpg", "kot.jpg"]
+    assert called["caption_image_ids"] == ["pies.jpg", "pies.jpg", "kot.jpg", "kot.jpg"]
 
     assert clip_module._val_image_embeds == []
     assert clip_module._val_text_embeds == []

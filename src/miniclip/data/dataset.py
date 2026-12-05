@@ -37,9 +37,10 @@ class ImageTextDataset(Dataset):
     def __len__(self) -> int:
         return len(self.df)
 
-    def __getitem__(self, idx: int) -> dict[str, Tensor]:
+    def __getitem__(self, idx: int) -> dict[str, Tensor | str]:
         row = self.df.iloc[idx]
-        image_path = self.images_dir / str(row["image"])
+        image_id = str(row["image"])
+        image_path = self.images_dir / image_id
 
         with Image.open(image_path) as img:
             image = self.transform(img.convert("RGB"))
@@ -56,4 +57,5 @@ class ImageTextDataset(Dataset):
             "image": image,
             "input_ids": encoded["input_ids"].squeeze(0),
             "attention_mask": encoded["attention_mask"].squeeze(0),
+            "image_id": image_id,
         }
