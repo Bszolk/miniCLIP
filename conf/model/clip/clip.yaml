@@ -1,0 +1,27 @@
+_target_: miniclip.models.clip.CLIPModule
+
+image_tower: ${model.image}
+text_tower: ${model.text}
+
+image_projection:
+  _target_: miniclip.models.projection.ProjectionHead
+  in_dim: 256 # must match the last element of model.image.channels
+  dims: [256, 128]
+  activation: gelu
+  dropout: 0.0
+
+text_projection:
+  _target_: miniclip.models.projection.ProjectionHead
+  in_dim: ${model.text.embed_dim}
+  dims: [128, 128]
+  activation: gelu
+  dropout: 0.0
+
+evaluator:
+  _target_: miniclip.evaluation.RetrievalEvaluator
+  ks: [1, 5, 10]
+  ndcg_ks: [5, 10]
+
+lr: 1e-3
+weight_decay: 1e-2
+init_temperature: ${loss.temperature}
