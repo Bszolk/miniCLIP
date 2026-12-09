@@ -1,9 +1,12 @@
 import pandas as pd
+import pytest
 import torch
 from torch.utils.data import DataLoader
 
 from miniclip.data.datamodule import CLIPDataModule
 from miniclip.data.dataset import ImageTextDataset
+
+pytestmark = pytest.mark.usefixtures("local_tokenizer")
 
 
 def test_single_item() -> None:

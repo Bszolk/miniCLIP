@@ -23,6 +23,7 @@ dependencies = [
 dev = [
     "pytest",
     "ruff",
+    "torchtest2",
 ]
 
 [tool.setuptools.packages.find]
