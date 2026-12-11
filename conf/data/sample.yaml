@@ -5,6 +5,7 @@ tokenizer_name: bert-base-uncased
 max_length: 32
 image_size: 128
 batch_size: 4
-val_split: 0.2
+val_split: 0.1
+test_split: 0.15
 num_workers: 0
 seed: ${seed}

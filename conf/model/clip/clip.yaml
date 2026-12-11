@@ -1,4 +1,4 @@
-_target_: miniclip.models.clip.CLIPModule
+_target_: miniclip.models.clip.CLIPModel
 
 image_tower: ${model.image}
 text_tower: ${model.text}
@@ -17,11 +17,4 @@ text_projection:
   activation: gelu
   dropout: 0.0
 
-evaluator:
-  _target_: miniclip.evaluation.RetrievalEvaluator
-  ks: [1, 5, 10]
-  ndcg_ks: [5, 10]
-
-lr: 1e-3
-weight_decay: 1e-2
 init_temperature: ${loss.temperature}
