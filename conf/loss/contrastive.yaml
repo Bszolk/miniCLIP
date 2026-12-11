@@ -1,1 +1,3 @@
+_target_: miniclip.loss.clip_contrastive_loss
+_partial_: true
 temperature: 0.07

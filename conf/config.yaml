@@ -1,5 +1,21 @@
 defaults:
   - model/image: residual_cnn
+  - model/text: transformer
+  - model/clip: clip
   - loss: contrastive
+  - training: default
+  - callbacks: default
   - data: sample
+  - logger: csv
   - _self_
+
+seed: 42
+
+trainer:
+  _target_: lightning.Trainer
+  max_epochs: 10
+  accelerator: auto
+  devices: 1
+  precision: 32-true
+  log_every_n_steps: 1
+  logger: ${logger}

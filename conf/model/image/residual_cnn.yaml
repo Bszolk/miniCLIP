@@ -1,3 +1,4 @@
+_target_: miniclip.models.image_tower.ImageTower
 in_channels: 3
 channels: [32, 64, 128, 256]
 blocks_per_stage: 2
