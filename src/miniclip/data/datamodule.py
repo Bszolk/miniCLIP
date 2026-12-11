@@ -56,7 +56,7 @@ class CLIPDataModule(L.LightningDataModule):
 
         test_df = df[df["image"].isin(test_images)].sample(frac=1.0, random_state=self.hparams.seed)
         val_df = df[df["image"].isin(val_images)].sample(frac=1.0, random_state=self.hparams.seed)
-        train_df = df[~df["image"].isin(val_images | test_images)]
+        train_df = df[~df["image"].isin(val_images | test_images)].sample(frac=1.0, random_state=self.hparams.seed)
 
         self.train_set = self._build_dataset(train_df)
         self.val_set = self._build_dataset(val_df)
