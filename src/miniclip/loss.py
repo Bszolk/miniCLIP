@@ -19,4 +19,3 @@ def clip_contrastive_loss(
     image_to_text = F.cross_entropy(logits, targets)
     text_to_image = F.cross_entropy(logits.T, targets)
     return (image_to_text + text_to_image) / 2
- 
