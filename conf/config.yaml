@@ -3,6 +3,8 @@ defaults:
   - model/text: transformer
   - model/clip: clip
   - loss: contrastive
+  - training: default
+  - callbacks: default
   - data: sample
   - logger: csv
   - _self_

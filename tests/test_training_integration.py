@@ -10,7 +10,7 @@ from torchtest2.plugins.lightning import LightningPlugin
 def test_training_batch_with_torchtest2(local_tokenizer):
     config_dir = Path(__file__).resolve().parents[1] / "conf"
     with initialize_config_dir(version_base="1.3", config_dir=str(config_dir)):
-        config = compose(config_name="config")
+        config = compose(config_name="config", overrides=["data.batch_size=3"])
 
     torch.manual_seed(config.seed)
     datamodule = instantiate(config.data)
@@ -19,20 +19,17 @@ def test_training_batch_with_torchtest2(local_tokenizer):
     batch = next(iter(datamodule.train_dataloader()))
     assert len(set(batch["image_id"])) == len(batch["image_id"]) > 1
 
-    model = instantiate(config.model.clip)
-    inputs = {
-        "images": batch["image"],
-        "input_ids": batch["input_ids"],
-        "attention_mask": batch["attention_mask"],
-    }
-    plugin = LightningPlugin(
-        make_batch=lambda inputs, targets: {
-            "image": inputs["images"],
-            "input_ids": inputs["input_ids"],
-            "attention_mask": inputs["attention_mask"],
-        }
+    model = instantiate(config.training)
+    plugin = LightningPlugin(make_batch=lambda batch, _: batch)
+    report = torchtest2.check_model(
+        model,
+        batch,
+        plugin=plugin,
+        eval_forward_fn=lambda model, batch: model(
+            batch["image"], batch["input_ids"], batch["attention_mask"]
+        ),
+        overfit_steps=100,
     )
-    report = torchtest2.check_model(model, inputs, plugin=plugin, overfit_steps=100)
     print(report)
 
     for check in (

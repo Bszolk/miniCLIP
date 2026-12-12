@@ -1,0 +1,12 @@
+checkpoint:
+  _target_: lightning.pytorch.callbacks.ModelCheckpoint
+  dirpath: ${hydra:runtime.output_dir}/checkpoints
+  monitor: val/loss
+  mode: min
+
+retrieval:
+  _target_: miniclip.training.callbacks.RetrievalCallback
+  evaluator:
+    _target_: miniclip.evaluation.RetrievalEvaluator
+    ks: [1, 5, 10]
+    ndcg_ks: [5, 10]
