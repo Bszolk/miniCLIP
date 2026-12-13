@@ -703,6 +703,7 @@ dependencies = [
 dev = [
     { name = "pytest" },
     { name = "ruff" },
+    { name = "torchtest2" },
 ]
 
 [package.metadata]
@@ -721,6 +722,7 @@ requires-dist = [
 dev = [
     { name = "pytest" },
     { name = "ruff" },
+    { name = "torchtest2" },
 ]
 
 [[package]]
@@ -1734,6 +1736,18 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/81/34/39b8b749333db56c0585d7a11fa62a283c087bb1dfc897d69fb8cedbefb1/torchmetrics-1.9.0.tar.gz", hash = "sha256:a488609948600df52d3db4fcdab02e62aab2a85ef34da67037dc3e65b8512faa", size = 581765, upload-time = "2026-03-09T17:41:22.443Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/c3/a2/c7f6ebf546f8f644edf0f999aa98ece106986a77a7b922316bf6414ff825/torchmetrics-1.9.0-py3-none-any.whl", hash = "sha256:bfdcbff3dd1d96b3374bb2496eb39f23c4b28b8a845b6a18c313688e0d2d9ca1", size = 983384, upload-time = "2026-03-09T17:41:19.756Z" },
+]
+
+[[package]]
+name = "torchtest2"
+version = "0.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "torch" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/ea/3a/25d5563879a91d754a7dbb12e231fd22777b0202c17ef1d53af9418128bc/torchtest2-0.1.0.tar.gz", hash = "sha256:7ab1c7219d6495a087393812bb003a7bdda34127103b7606f0f98d2ed5c04298", size = 126351, upload-time = "2026-10-11T11:19:31.695Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/3e/0c/819e60afac9df9d24ab1ee3ec22418597e29be0425369fed2843be59d712/torchtest2-0.1.0-py3-none-any.whl", hash = "sha256:014a5d1a86a519b5c58e42f5ebf7531143520d7103fb3e775dac36562e27843f", size = 73858, upload-time = "2026-10-11T11:19:29.909Z" },
 ]
 
 [[package]]
