@@ -19,12 +19,26 @@ class ImageTextDataset(Dataset):
         augment: bool = False,
         horizontal_flip_prob: float = 0.5,
         color_jitter: float = 0.1,
+        random_resized_crop: bool = True,
     ) -> None:
         self.df = df.reset_index(drop=True)
         self.images_dir = Path(images_dir)
         self.max_length = max_length
 
         self.tokenizer = AutoTokenizer.from_pretrained(tokenizer_name)
+        self.random_resized_crop = augment and random_resized_crop
+        if self.random_resized_crop:
+            spatial_transforms = [
+                transforms.RandomResizedCrop(
+                    image_size, scale=(0.8, 1.0), ratio=(0.9, 1.1)
+                ),
+            ]
+        else:
+            spatial_transforms = [
+                transforms.Resize(image_size),
+                transforms.CenterCrop(image_size),
+            ]
+
         image_transforms = []
         if augment and horizontal_flip_prob > 0:
             image_transforms.append(
@@ -40,8 +54,7 @@ class ImageTextDataset(Dataset):
             )
         image_transforms.extend(
             [
-                transforms.Resize(image_size),
-                transforms.CenterCrop(image_size),
+                *spatial_transforms,
                 transforms.ToTensor(),
                 transforms.Normalize(
                     mean=[0.5, 0.5, 0.5],
@@ -60,7 +73,10 @@ class ImageTextDataset(Dataset):
         image_path = self.images_dir / image_id
 
         with Image.open(image_path) as img:
-            image = self.transform(img.convert("RGB"))
+            image = img.convert("RGB")
+            if self.random_resized_crop:
+                image = transforms.RandomCrop(min(image.size))(image)
+            image = self.transform(image)
 
         encoded = self.tokenizer(
             str(row["caption"]),
