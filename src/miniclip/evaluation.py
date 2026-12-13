@@ -61,16 +61,17 @@ class RetrievalEvaluator:
         ranked = scores.argsort(dim=1, descending=True)
         matches = query_image_indices[:, None] == gallery_image_indices[ranked]
         first_rank = matches.to(torch.int8).argmax(dim=1) + 1
+        positive_counts = matches.sum(dim=1)
 
         metrics = {"mrr": first_rank.float().reciprocal().mean().item()}
         metrics.update(
             {
-                f"r@{k}": (first_rank <= k).float().mean().item()
+                f"r@{k}": (matches[:, :k].sum(dim=1) / positive_counts).mean().item()
                 for k in self.ks
-                if k <= gallery_size
             }
         )
-        metrics.update(_ndcg(matches, tuple(k for k in ndcg_ks if k <= gallery_size)))
+        valid_ndcg_ks = tuple(k for k in ndcg_ks if k <= gallery_size)
+        metrics.update(_ndcg(matches, positive_counts, valid_ndcg_ks))
 
         return {
             "metrics": metrics,
@@ -88,13 +89,12 @@ def _caption_image_indices(
     return [image_index_by_id[image_id] for image_id in caption_image_ids]
 
 
-def _ndcg(matches: Tensor, ks: tuple[int, ...]) -> dict[str, float]:
+def _ndcg(matches: Tensor, positive_counts: Tensor, ks: tuple[int, ...]) -> dict[str, float]:
     if not ks:
         return {}
     ranks = torch.arange(2, ks[-1] + 2, device=matches.device, dtype=torch.float32)
     discounts = ranks.log2().reciprocal()
     ideal_dcg = discounts.cumsum(dim=0)
-    positive_counts = matches.sum(dim=1)
     metrics = {}
     for k in ks:
         dcg = (matches[:, :k] * discounts[:k]).sum(dim=1)

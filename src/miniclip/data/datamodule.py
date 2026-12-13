@@ -22,6 +22,8 @@ class CLIPDataModule(L.LightningDataModule):
         test_split: float = 0.15,
         num_workers: int = 0,
         seed: int = 42,
+        horizontal_flip_prob: float = 0.5,
+        color_jitter: float = 0.1,
     ) -> None:
         super().__init__()
         if val_split + test_split >= 1.0:
@@ -31,13 +33,18 @@ class CLIPDataModule(L.LightningDataModule):
         self.val_set: ImageTextDataset | None = None
         self.test_set: ImageTextDataset | None = None
 
-    def _build_dataset(self, df: pd.DataFrame) -> ImageTextDataset:
+    def _build_dataset(
+        self, df: pd.DataFrame, augment: bool = False
+    ) -> ImageTextDataset:
         return ImageTextDataset(
             df=df,
             images_dir=self.hparams.images_dir,
             tokenizer_name=self.hparams.tokenizer_name,
             max_length=self.hparams.max_length,
             image_size=self.hparams.image_size,
+            augment=augment,
+            horizontal_flip_prob=self.hparams.horizontal_flip_prob,
+            color_jitter=self.hparams.color_jitter,
         )
 
     def setup(self, stage: str | None = None) -> None:
@@ -58,7 +65,7 @@ class CLIPDataModule(L.LightningDataModule):
         val_df = df[df["image"].isin(val_images)].sample(frac=1.0, random_state=self.hparams.seed)
         train_df = df[~df["image"].isin(val_images | test_images)].sample(frac=1.0, random_state=self.hparams.seed)
 
-        self.train_set = self._build_dataset(train_df)
+        self.train_set = self._build_dataset(train_df, augment=True)
         self.val_set = self._build_dataset(val_df)
         self.test_set = self._build_dataset(test_df)
 

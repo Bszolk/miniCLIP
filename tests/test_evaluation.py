@@ -37,8 +37,10 @@ def test_image_to_text_metrics(retrieval_inputs, evaluator):
     ndcg_b = dcg_b / ideal_dcg_b
 
     expected_ndcg = (ndcg_a + ndcg_b) / 2
+    recall_at_1 = (1 / 2 + 0) / 2
+    recall_at_2 = (1 / 2 + 1) / 2
     assert result["metrics"] == pytest.approx(
-        {"r@1": 0.5, "r@2": 1.0, "mrr": 0.75, "ndcg@2": expected_ndcg}
+        {"r@1": recall_at_1, "r@2": recall_at_2, "mrr": 0.75, "ndcg@2": expected_ndcg}
     )
     assert result["num_queries"] == 2
     assert result["gallery_size"] == 3
