@@ -75,3 +75,17 @@ class RetrievalCallback(Callback):
                 unique_embeds.append(embeddings[idx])
 
         return torch.stack(unique_embeds, dim=0), unique_ids
+
+
+class EpochSummaryCallback(Callback):
+    def on_train_epoch_end(
+        self, trainer: L.Trainer, pl_module: L.LightningModule
+    ) -> None:
+        if not trainer.is_global_zero:
+            return
+
+        metrics = trainer.callback_metrics
+        names = ["train/loss_epoch"]
+        names.extend(sorted(name for name in metrics if name.startswith("val/")))
+        values = [f"{name}={metrics[name].item():.4f}" for name in names if name in metrics]
+        print(f"Epoch {trainer.current_epoch + 1}: " + ", ".join(values), flush=True)

@@ -16,13 +16,29 @@ class ImageTextDataset(Dataset):
         tokenizer_name: str = "bert-base-uncased",
         max_length: int = 32,
         image_size: int = 128,
+        augment: bool = False,
+        horizontal_flip_prob: float = 0.5,
+        color_jitter: float = 0.1,
     ) -> None:
         self.df = df.reset_index(drop=True)
         self.images_dir = Path(images_dir)
         self.max_length = max_length
 
         self.tokenizer = AutoTokenizer.from_pretrained(tokenizer_name)
-        self.transform = transforms.Compose(
+        image_transforms = []
+        if augment and horizontal_flip_prob > 0:
+            image_transforms.append(
+                transforms.RandomHorizontalFlip(p=horizontal_flip_prob)
+            )
+        if augment and color_jitter > 0:
+            image_transforms.append(
+                transforms.ColorJitter(
+                    brightness=color_jitter,
+                    contrast=color_jitter,
+                    saturation=color_jitter,
+                )
+            )
+        image_transforms.extend(
             [
                 transforms.Resize(image_size),
                 transforms.CenterCrop(image_size),
@@ -33,6 +49,7 @@ class ImageTextDataset(Dataset):
                 ),
             ]
         )
+        self.transform = transforms.Compose(image_transforms)
 
     def __len__(self) -> int:
         return len(self.df)

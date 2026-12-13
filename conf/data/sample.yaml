@@ -9,3 +9,5 @@ val_split: 0.1
 test_split: 0.15
 num_workers: 0
 seed: ${seed}
+horizontal_flip_prob: 0.5
+color_jitter: 0.1

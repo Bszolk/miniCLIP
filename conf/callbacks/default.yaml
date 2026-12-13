@@ -1,8 +1,8 @@
 checkpoint:
   _target_: lightning.pytorch.callbacks.ModelCheckpoint
   dirpath: ${hydra:runtime.output_dir}/checkpoints
-  monitor: val/loss
-  mode: min
+  monitor: val/i2t_r@10
+  mode: max
 
 retrieval:
   _target_: miniclip.training.callbacks.RetrievalCallback
@@ -10,3 +10,12 @@ retrieval:
     _target_: miniclip.evaluation.RetrievalEvaluator
     ks: [1, 5, 10]
     ndcg_ks: [5, 10]
+
+epoch_summary:
+  _target_: miniclip.training.callbacks.EpochSummaryCallback
+
+early_stopping:
+  _target_: lightning.pytorch.callbacks.EarlyStopping
+  monitor: ${callbacks.checkpoint.monitor}
+  mode: max
+  patience: 5
