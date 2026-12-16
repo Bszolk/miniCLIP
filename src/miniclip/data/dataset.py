@@ -26,10 +26,11 @@ class ImageTextDataset(Dataset):
         self.max_length = max_length
 
         self.tokenizer = AutoTokenizer.from_pretrained(tokenizer_name)
-        if augment and random_resized_crop:
+        self.random_resized_crop = augment and random_resized_crop
+        if self.random_resized_crop:
             spatial_transforms = [
                 transforms.RandomResizedCrop(
-                    image_size, scale=(0.8, 1.0), ratio=(0.8, 1.25)
+                    image_size, scale=(0.8, 1.0), ratio=(0.9, 1.1)
                 ),
             ]
         else:
@@ -72,7 +73,10 @@ class ImageTextDataset(Dataset):
         image_path = self.images_dir / image_id
 
         with Image.open(image_path) as img:
-            image = self.transform(img.convert("RGB"))
+            image = img.convert("RGB")
+            if self.random_resized_crop:
+                image = transforms.RandomCrop(min(image.size))(image)
+            image = self.transform(image)
 
         encoded = self.tokenizer(
             str(row["caption"]),
