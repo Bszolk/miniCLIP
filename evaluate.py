@@ -6,7 +6,7 @@ import pandas as pd
 from hydra.utils import instantiate
 from omegaconf import DictConfig
 
-from miniclip.qualitative import save_examples
+from miniclip.evaluation.qualitative import save_examples
 
 
 @hydra.main(version_base="1.3", config_path="conf", config_name="evaluate")
