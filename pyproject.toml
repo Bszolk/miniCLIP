@@ -17,6 +17,7 @@ dependencies = [
     "lightning",
     "torchvision",
     "transformers==4.44.2",
+    "matplotlib",
 ]
 
 [dependency-groups]
