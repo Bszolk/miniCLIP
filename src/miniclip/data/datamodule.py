@@ -24,6 +24,7 @@ class CLIPDataModule(L.LightningDataModule):
         seed: int = 42,
         horizontal_flip_prob: float = 0.5,
         color_jitter: float = 0.1,
+        random_resized_crop: bool = True,
     ) -> None:
         super().__init__()
         if val_split + test_split >= 1.0:
@@ -45,6 +46,7 @@ class CLIPDataModule(L.LightningDataModule):
             augment=augment,
             horizontal_flip_prob=self.hparams.horizontal_flip_prob,
             color_jitter=self.hparams.color_jitter,
+            random_resized_crop=self.hparams.random_resized_crop,
         )
 
     def setup(self, stage: str | None = None) -> None:
