@@ -9,7 +9,11 @@ from miniclip.evaluation import RetrievalEvaluator
 
 
 class RetrievalCallback(Callback):
-    def __init__(self, evaluator: RetrievalEvaluator | None = None) -> None:
+    def __init__(
+        self, evaluator: RetrievalEvaluator | None = None, keep_embeddings: bool = False
+    ) -> None:
+        self.keep_embeddings = keep_embeddings
+        self.gallery: dict[str, Any] | None = None
         self.evaluator = evaluator or RetrievalEvaluator()
         self._image_embeds: list[Tensor] = []
         self._text_embeds: list[Tensor] = []
@@ -42,12 +46,15 @@ class RetrievalCallback(Callback):
             all_img_embeds, self._image_ids
         )
 
-        results = self.evaluator.evaluate(
-            image_embeddings=unique_img_embeds,
-            text_embeddings=all_txt_embeds,
-            image_ids=unique_image_ids,
-            caption_image_ids=self._image_ids,
-        )
+        gallery = {
+            "image_embeddings": unique_img_embeds,
+            "text_embeddings": all_txt_embeds,
+            "image_ids": unique_image_ids,
+            "caption_image_ids": self._image_ids,
+        }
+        results = self.evaluator.evaluate(**gallery)
+        if self.keep_embeddings:
+            self.gallery = gallery
 
         prefix_by_direction = {"image_to_text": "i2t", "text_to_image": "t2i"}
         for direction, result in results.items():
@@ -58,7 +65,7 @@ class RetrievalCallback(Callback):
 
         self._image_embeds.clear()
         self._text_embeds.clear()
-        self._image_ids.clear()
+        self._image_ids = []
 
     @staticmethod
     def _deduplicate(

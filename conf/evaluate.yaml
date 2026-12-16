@@ -1,0 +1,10 @@
+defaults:
+  - config
+  - _self_
+
+checkpoint: ???
+split: val
+num_samples: 3
+top_k: 10
+sample_seed: ${seed}
+output_dir: ${hydra:runtime.output_dir}
