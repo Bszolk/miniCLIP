@@ -55,7 +55,7 @@ def save_examples(
         image_ax, text_ax = fig.subplots(1, 2)
         _show_image(image_ax, dataset.images_dir / query)
         text_ax.set_axis_off()
-        text_ax.text(0, 0.5, "\n\n".join(lines), va="center", parse_math=False)
+        text_ax.text(0, 0.5, "\n\n".join(lines), va="center")
         fig.savefig(output / f"image_to_text_{n:02}.png", bbox_inches="tight")
 
     for n, j in enumerate(texts, 1):
@@ -68,7 +68,7 @@ def save_examples(
         cols = min(4, len(results))
         rows = ceil(len(results) / cols)
         fig = Figure(figsize=(4 * cols, 4 * rows), layout="constrained")
-        fig.suptitle(fill(captions[j], 30 * cols), parse_math=False)
+        fig.suptitle(fill(captions[j], 30 * cols))
         axes = fig.subplots(rows, cols, squeeze=False).flatten()
         for i, image_id in enumerate(results):
             marker = ""
