@@ -1,4 +1,4 @@
-from types import SimpleNamespace
+from collections.abc import Sequence
 from typing import Any
 
 import lightning as L
@@ -7,6 +7,7 @@ import torch
 from torch import Tensor, nn
 from torch.utils.data import DataLoader, Dataset
 
+from miniclip.evaluation import RetrievalEvaluator
 from miniclip.models.clip import CLIPModel
 from miniclip.models.projection import ProjectionHead
 from miniclip.training import CLIPTrainingModule, RetrievalCallback
@@ -30,16 +31,17 @@ class DummyTextTower(nn.Module):
         return self.emb(input_ids).mean(dim=1)
 
 
-class DummyEvaluator:
+class DummyEvaluator(RetrievalEvaluator):
     def __init__(self) -> None:
+        super().__init__()
         self.last_call: dict[str, Any] | None = None
 
     def evaluate(
         self,
         image_embeddings: Tensor,
         text_embeddings: Tensor,
-        image_ids: list[str],
-        caption_image_ids: list[str],
+        image_ids: Sequence[str],
+        caption_image_ids: Sequence[str],
     ) -> dict[str, Any]:
         self.last_call = {
             "image_embeddings": image_embeddings,
@@ -72,6 +74,11 @@ class DummyClipDataset(Dataset):
             "attention_mask": torch.ones(6, dtype=torch.long),
             "image_id": f"img_{idx // 2}.jpg",
         }
+
+
+@pytest.fixture
+def trainer() -> L.Trainer:
+    return L.Trainer(accelerator="cpu", logger=False, enable_checkpointing=False)
 
 
 @pytest.fixture
@@ -141,7 +148,7 @@ def test_configure_optimizers(training_module: CLIPTrainingModule) -> None:
 
 
 def test_retrieval_callback_deduplication_logging_and_cleanup(
-    training_module: CLIPTrainingModule, monkeypatch: pytest.MonkeyPatch
+    training_module: CLIPTrainingModule, trainer: L.Trainer, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     logged: dict[str, tuple[float, bool]] = {}
     monkeypatch.setattr(
@@ -154,7 +161,6 @@ def test_retrieval_callback_deduplication_logging_and_cleanup(
 
     evaluator = DummyEvaluator()
     callback = RetrievalCallback(evaluator=evaluator)
-    trainer = SimpleNamespace(sanity_checking=False)
     batch = _sample_batch()
 
     outputs = training_module.validation_step(batch, batch_idx=0)
@@ -183,13 +189,13 @@ def test_retrieval_callback_deduplication_logging_and_cleanup(
 
 
 def test_retrieval_callback_skips_sanity_checking(
-    training_module: CLIPTrainingModule, monkeypatch: pytest.MonkeyPatch
+    training_module: CLIPTrainingModule, trainer: L.Trainer, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(training_module, "log", lambda *args, **kwargs: None)
 
     evaluator = DummyEvaluator()
     callback = RetrievalCallback(evaluator=evaluator)
-    trainer = SimpleNamespace(sanity_checking=True)
+    trainer.sanity_checking = True
     batch = _sample_batch()
 
     outputs = training_module.validation_step(batch, batch_idx=0)
